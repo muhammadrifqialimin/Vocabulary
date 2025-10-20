@@ -25,6 +25,34 @@ function initApp() {
     .getElementById("search-word")
     .addEventListener("input", searchVocabulary);
 
+  // Event listener untuk custom part of speech
+  document
+    .getElementById("part-of-speech")
+    .addEventListener("change", function () {
+      const customContainer = document.getElementById("custom-pos-container");
+      if (this.value === "other") {
+        customContainer.style.display = "block";
+      } else {
+        customContainer.style.display = "none";
+        document.getElementById("custom-pos").value = "";
+      }
+    });
+
+  // Event listener untuk custom part of speech di modal edit
+  document
+    .getElementById("edit-part-of-speech")
+    .addEventListener("change", function () {
+      const customContainer = document.getElementById(
+        "edit-custom-pos-container"
+      );
+      if (this.value === "other") {
+        customContainer.style.display = "block";
+      } else {
+        customContainer.style.display = "none";
+        document.getElementById("edit-custom-pos").value = "";
+      }
+    });
+
   // Modal events
   document.querySelectorAll(".close").forEach((closeBtn) => {
     closeBtn.addEventListener("click", closeAllModals);
@@ -122,8 +150,18 @@ function addVocabulary(e) {
 
   const word = document.getElementById("word").value.trim();
   const meaning = document.getElementById("meaning").value.trim();
-  const partOfSpeech = document.getElementById("part-of-speech").value;
+  let partOfSpeech = document.getElementById("part-of-speech").value;
   const source = document.getElementById("source").value.trim();
+
+  // Handle custom part of speech
+  if (partOfSpeech === "other") {
+    const customPos = document.getElementById("custom-pos").value.trim();
+    if (!customPos) {
+      showNotification("Harap isi part of speech custom!", "error");
+      return;
+    }
+    partOfSpeech = customPos;
+  }
 
   if (!word || !meaning) {
     showNotification("Kata dan arti harus diisi!", "error");
@@ -149,6 +187,7 @@ function addVocabulary(e) {
 
   // Reset form
   document.getElementById("vocab-form").reset();
+  document.getElementById("custom-pos-container").style.display = "none";
 
   // Animasi konfirmasi
   showNotification("Kosakata berhasil ditambahkan!", "success");
@@ -260,7 +299,9 @@ function getPartOfSpeechLabel(value) {
     preposition: "Preposition (Kata Depan)",
     conjunction: "Conjunction (Kata Hubung)",
     interjection: "Interjection (Kata Seru)",
-    other: "Lainnya",
+    article: "Article (Kata Sandang)",
+    determiner: "Determiner (Penentu)",
+    other: "Lainnya (Custom)",
   };
   return posLabels[value] || value;
 }
@@ -328,8 +369,33 @@ function openEditModal(id) {
   document.getElementById("edit-id").value = vocab.id;
   document.getElementById("edit-word").value = vocab.word;
   document.getElementById("edit-meaning").value = vocab.meaning;
-  document.getElementById("edit-part-of-speech").value =
-    vocab.partOfSpeech || "";
+
+  // Handle part of speech untuk edit
+  const isCustomPos = ![
+    "noun",
+    "verb",
+    "adjective",
+    "adverb",
+    "pronoun",
+    "preposition",
+    "conjunction",
+    "interjection",
+    "article",
+    "determiner",
+  ].includes(vocab.partOfSpeech);
+
+  if (isCustomPos) {
+    document.getElementById("edit-part-of-speech").value = "other";
+    document.getElementById("edit-custom-pos-container").style.display =
+      "block";
+    document.getElementById("edit-custom-pos").value = vocab.partOfSpeech;
+  } else {
+    document.getElementById("edit-part-of-speech").value =
+      vocab.partOfSpeech || "";
+    document.getElementById("edit-custom-pos-container").style.display = "none";
+    document.getElementById("edit-custom-pos").value = "";
+  }
+
   document.getElementById("edit-source").value = vocab.source || "";
 
   // Tampilkan modal edit
@@ -355,8 +421,18 @@ function saveEdit(e) {
 
   const word = document.getElementById("edit-word").value.trim();
   const meaning = document.getElementById("edit-meaning").value.trim();
-  const partOfSpeech = document.getElementById("edit-part-of-speech").value;
+  let partOfSpeech = document.getElementById("edit-part-of-speech").value;
   const source = document.getElementById("edit-source").value.trim();
+
+  // Handle custom part of speech
+  if (partOfSpeech === "other") {
+    const customPos = document.getElementById("edit-custom-pos").value.trim();
+    if (!customPos) {
+      showNotification("Harap isi part of speech custom!", "error");
+      return;
+    }
+    partOfSpeech = customPos;
+  }
 
   if (!word || !meaning) {
     showNotification("Kata dan arti harus diisi!", "error");
@@ -767,6 +843,8 @@ function hasUsedAllPartsOfSpeech() {
     "preposition",
     "conjunction",
     "interjection",
+    "article",
+    "determiner",
   ];
   return allParts.every((part) => usedParts.has(part));
 }
