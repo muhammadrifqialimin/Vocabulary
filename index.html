@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vocabulary Tracker</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+  </head>
+  <body>
+    <!-- Navbar -->
+    <nav class="navbar">
+      <div class="nav-container">
+        <div class="nav-logo">
+          <i class="fas fa-book-open"></i>
+          <span>Vocabulary Tracker</span>
+        </div>
+        <ul class="nav-menu">
+          <li class="nav-item active" data-section="vocab-section">
+            <i class="fas fa-plus-circle"></i>
+            <span>Tambah Kosakata</span>
+          </li>
+          <li class="nav-item" data-section="list-section">
+            <i class="fas fa-list"></i>
+            <span>Daftar Kosakata</span>
+          </li>
+          <li class="nav-item" data-section="progress-section">
+            <i class="fas fa-chart-line"></i>
+            <span>Progress Belajar</span>
+          </li>
+          <li class="nav-item" data-section="achievement-section">
+            <i class="fas fa-trophy"></i>
+            <span>Pencapaian</span>
+          </li>
+        </ul>
+        <div class="nav-stats">
+          <div class="stat-badge transparent">
+            <span class="stat-value" id="streak-days">0</span>
+            <span class="stat-label">Hari Berturut-turut</span>
+          </div>
+          <div class="stat-badge transparent">
+            <span class="stat-value" id="total-words">0</span>
+            <span class="stat-label">Total Kosakata</span>
+          </div>
+        </div>
+        <div class="mobile-menu-toggle">
+          <i class="fas fa-bars"></i>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Section Tambah Kosakata -->
+      <section id="vocab-section" class="content-section active">
+        <div class="section-header">
+          <h1>Tambah Kosakata Baru</h1>
+          <p>Catat kosakata bahasa Inggris yang baru Anda pelajari</p>
+        </div>
+        <div class="form-layout">
+          <div class="form-container">
+            <form id="vocab-form">
+              <div class="input-group">
+                <label for="word">Kata Baru</label>
+                <input
+                  type="text"
+                  id="word"
+                  placeholder="Masukkan kata baru"
+                  required
+                />
+              </div>
+              <div class="input-group">
+                <label for="meaning">Arti</label>
+                <input
+                  type="text"
+                  id="meaning"
+                  placeholder="Masukkan arti kata"
+                  required
+                />
+              </div>
+              <div class="input-group">
+                <label for="part-of-speech">Part of Speech</label>
+                <select id="part-of-speech">
+                  <option value="">Pilih kategori kata</option>
+                  <option value="noun">Noun (Kata Benda)</option>
+                  <option value="verb">Verb (Kata Kerja)</option>
+                  <option value="adjective">Adjective (Kata Sifat)</option>
+                  <option value="adverb">Adverb (Kata Keterangan)</option>
+                  <option value="pronoun">Pronoun (Kata Ganti)</option>
+                  <option value="preposition">Preposition (Kata Depan)</option>
+                  <option value="conjunction">Conjunction (Kata Hubung)</option>
+                  <option value="interjection">Interjection (Kata Seru)</option>
+                  <option value="other">Lainnya</option>
+                </select>
+              </div>
+              <div class="input-group">
+                <label for="source">Sumber (opsional)</label>
+                <input
+                  type="text"
+                  id="source"
+                  placeholder="Di mana Anda menemukan kata ini?"
+                />
+              </div>
+              <button type="submit" class="btn-primary">
+                <i class="fas fa-plus"></i> Tambah Kosakata
+              </button>
+            </form>
+          </div>
+
+          <!-- Card Penjelasan Part of Speech -->
+          <div class="guide-card">
+            <div class="card-header">
+              <i class="fas fa-lightbulb"></i>
+              <h3>Panduan Part of Speech</h3>
+            </div>
+            <div class="card-content">
+              <div class="guide-item">
+                <h4>📚 Apa itu Part of Speech?</h4>
+                <p>
+                  Part of Speech adalah kategori tata bahasa yang mengelompokkan
+                  kata berdasarkan fungsinya dalam kalimat.
+                </p>
+              </div>
+
+              <div class="guide-item">
+                <h4>🎯 Kapan Digunakan?</h4>
+                <div class="pos-examples">
+                  <div class="example">
+                    <span class="pos-tag noun">Noun (Kata Benda)</span>
+                    <p>
+                      <strong>Fungsi:</strong> Menyebutkan orang, tempat, benda,
+                      hewan, konsep abstrak, atau ide<br />
+                      <strong>Ciri:</strong> Bisa didahului oleh artikel (a, an,
+                      the), bisa jamak/tunggal<br />
+                      <strong>Posisi:</strong> Subjek, objek, atau pelengkap
+                      dalam kalimat<br />
+                      <em
+                        >Contoh: student (murid), school (sekolah), book (buku),
+                        love (cinta), idea (ide)</em
+                      >
+                    </p>
+                  </div>
+
+                  <div class="example">
+                    <span class="pos-tag verb">Verb (Kata Kerja)</span>
+                    <p>
+                      <strong>Fungsi:</strong> Menyatakan tindakan, peristiwa,
+                      atau keadaan<br />
+                      <strong>Ciri:</strong> Bisa diubah bentuknya (present,
+                      past, future)<br />
+                      <strong>Posisi:</strong> Biasanya setelah subjek dalam
+                      kalimat<br />
+                      <em
+                        >Contoh: study (belajar), eat (makan), think (berpikir),
+                        become (menjadi), have (memiliki)</em
+                      >
+                    </p>
+                  </div>
+
+                  <div class="example">
+                    <span class="pos-tag adjective"
+                      >Adjective (Kata Sifat)</span
+                    >
+                    <p>
+                      <strong>Fungsi:</strong> Mendeskripsikan atau memodifikasi
+                      kata benda<br />
+                      <strong>Ciri:</strong> Biasanya berada sebelum noun atau
+                      setelah linking verb<br />
+                      <strong>Posisi:</strong> Sebelum noun atau setelah be,
+                      seem, look, feel<br />
+                      <em
+                        >Contoh: beautiful (cantik), intelligent (pintar), red
+                        (merah), happy (bahagia), big (besar)</em
+                      >
+                    </p>
+                  </div>
+
+                  <div class="example">
+                    <span class="pos-tag adverb">Adverb (Kata Keterangan)</span>
+                    <p>
+                      <strong>Fungsi:</strong> Memodifikasi verb, adjective,
+                      atau adverb lain<br />
+                      <strong>Ciri:</strong> Sering berakhiran -ly, menjawab
+                      pertanyaan how, when, where, why<br />
+                      <strong>Posisi:</strong> Fleksibel - bisa di awal, tengah,
+                      atau akhir kalimat<br />
+                      <em
+                        >Contoh: quickly (dengan cepat), very (sangat), well
+                        (dengan baik), always (selalu), here (di sini)</em
+                      >
+                    </p>
+                  </div>
+
+                  <div class="example">
+                    <span class="pos-tag pronoun">Pronoun (Kata Ganti)</span>
+                    <p>
+                      <strong>Fungsi:</strong> Menggantikan noun untuk
+                      menghindari pengulangan<br />
+                      <strong>Ciri:</strong> Ada berbagai jenis: personal,
+                      possessive, reflexive, dll<br />
+                      <strong>Posisi:</strong> Sama seperti noun - sebagai
+                      subjek atau objek<br />
+                      <em
+                        >Contoh: I (saya), you (kamu), they (mereka), it (itu),
+                        our (kami), myself (diriku sendiri)</em
+                      >
+                    </p>
+                  </div>
+
+                  <div class="example">
+                    <span class="pos-tag preposition"
+                      >Preposition (Kata Depan)</span
+                    >
+                    <p>
+                      <strong>Fungsi:</strong> Menunjukkan hubungan antara
+                      noun/pronoun dengan kata lain<br />
+                      <strong>Ciri:</strong> Diikuti oleh noun/pronoun (object
+                      of preposition)<br />
+                      <strong>Posisi:</strong> Sebelum noun/pronoun yang
+                      dihubungkan<br />
+                      <em
+                        >Contoh: in (di dalam), on (di atas), at (di), with
+                        (dengan), for (untuk), between (di antara)</em
+                      >
+                    </p>
+                  </div>
+
+                  <div class="example">
+                    <span class="pos-tag conjunction"
+                      >Conjunction (Kata Hubung)</span
+                    >
+                    <p>
+                      <strong>Fungsi:</strong> Menghubungkan kata, frasa,
+                      klausa, atau kalimat<br />
+                      <strong>Ciri:</strong> Coordinating (and, but, or) dan
+                      Subordinating (because, although, if)<br />
+                      <strong>Posisi:</strong> Di antara elemen yang
+                      dihubungkan<br />
+                      <em
+                        >Contoh: and (dan), but (tetapi), because (karena),
+                        although (meskipun), if (jika), or (atau)</em
+                      >
+                    </p>
+                  </div>
+
+                  <div class="example">
+                    <span class="pos-tag interjection"
+                      >Interjection (Kata Seru)</span
+                    >
+                    <p>
+                      <strong>Fungsi:</strong> Mengekspresikan emosi atau
+                      perasaan secara spontan<br />
+                      <strong>Ciri:</strong> Sering diikuti tanda seru, berdiri
+                      sendiri<br />
+                      <strong>Posisi:</strong> Biasanya di awal kalimat,
+                      terpisah dengan koma/tanda seru<br />
+                      <em
+                        >Contoh: Wow! (Wah!), Ouch! (Aduh!), Hey! (Hei!), Oh no!
+                        (Oh tidak!), Congratulations! (Selamat!)</em
+                      >
+                    </p>
+                  </div>
+
+                  <div class="example">
+                    <span class="pos-tag article">Article (Kata Sandang)</span>
+                    <p>
+                      <strong>Fungsi:</strong> Menentukan atau membatasi noun<br />
+                      <strong>Ciri:</strong> Definite (the) dan Indefinite (a,
+                      an)<br />
+                      <strong>Posisi:</strong> Selalu di depan noun<br />
+                      <em
+                        >Contoh: the (untuk benda spesifik), a (untuk benda umum
+                        tunggal konsonan), an (untuk benda umum tunggal
+                        vokal)</em
+                      >
+                    </p>
+                  </div>
+
+                  <div class="example">
+                    <span class="pos-tag determiner">Determiner (Penentu)</span>
+                    <p>
+                      <strong>Fungsi:</strong> Memberikan informasi tambahan
+                      tentang noun (kepemilikan, jumlah, dll)<br />
+                      <strong>Ciri:</strong> Selalu diikuti oleh noun<br />
+                      <strong>Posisi:</strong> Sebelum noun atau adjective +
+                      noun<br />
+                      <em
+                        >Contoh: this (ini), that (itu), these (ini jamak),
+                        those (itu jamak), my (milikku), many (banyak)</em
+                      >
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="guide-item">
+                <h4>💡 Tips Memilih Part of Speech</h4>
+                <ul>
+                  <li>Perhatikan fungsi kata dalam kalimat</li>
+                  <li>Lihat posisi kata dalam kalimat</li>
+                  <li>Perhatikan kata yang dimodifikasi</li>
+                  <li>Gunakan kamus untuk memverifikasi</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section Daftar Kosakata -->
+      <section id="list-section" class="content-section">
+        <div class="section-header">
+          <h1>Daftar Kosakata Anda</h1>
+          <p>Semua kosakata yang telah Anda catat</p>
+        </div>
+        <div class="search-container">
+          <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input
+              type="text"
+              id="search-word"
+              placeholder="Cari kata atau arti..."
+            />
+          </div>
+        </div>
+        <div class="vocab-list-container">
+          <div class="vocab-list" id="vocab-list">
+            <!-- Kosakata akan dimuat di sini oleh JavaScript -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Section Progress Belajar -->
+      <section id="progress-section" class="content-section">
+        <div class="section-header">
+          <h1>Progress Belajar</h1>
+          <p>Lihat perkembangan belajar kosakata Anda</p>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">
+              <i class="fas fa-calendar-day"></i>
+            </div>
+            <div class="stat-content">
+              <span class="stat-value" id="today-words">0</span>
+              <span class="stat-label">Kosakata Hari Ini</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">
+              <i class="fas fa-chart-bar"></i>
+            </div>
+            <div class="stat-content">
+              <span class="stat-value" id="week-words">0</span>
+              <span class="stat-label">Kosakata Minggu Ini</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">
+              <i class="fas fa-bullseye"></i>
+            </div>
+            <div class="stat-content">
+              <span class="stat-value" id="month-words">0</span>
+              <span class="stat-label">Kosakata Bulan Ini</span>
+            </div>
+          </div>
+        </div>
+        <div class="compact-chart-container">
+          <h3>Progress 7 Hari Terakhir</h3>
+          <canvas id="progress-chart"></canvas>
+        </div>
+      </section>
+
+      <!-- Section Pencapaian -->
+      <section id="achievement-section" class="content-section">
+        <div class="section-header">
+          <h1>Pencapaian Anda</h1>
+          <p>Lihat pencapaian dan tantangan belajar Anda</p>
+        </div>
+        <div class="achievements-container">
+          <div class="achievements-grid" id="achievements">
+            <!-- Pencapaian akan dimuat di sini oleh JavaScript -->
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Modal Detail Kosakata -->
+    <div id="detail-modal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>Detail Kosakata</h2>
+          <span class="close">&times;</span>
+        </div>
+        <div class="modal-body">
+          <div class="vocab-detail">
+            <div class="detail-row">
+              <span class="detail-label">Kata:</span>
+              <span class="detail-value" id="detail-word"></span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Arti:</span>
+              <span class="detail-value" id="detail-meaning"></span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Part of Speech:</span>
+              <span class="detail-value" id="detail-pos"></span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Sumber:</span>
+              <span class="detail-value" id="detail-source"></span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Tanggal:</span>
+              <span class="detail-value" id="detail-date"></span>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button class="btn-secondary" id="close-detail">Tutup</button>
+            <button class="btn-edit" id="edit-vocab">Edit</button>
+            <button class="btn-delete" id="delete-vocab">Hapus</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Edit Kosakata -->
+    <div id="edit-modal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>Edit Kosakata</h2>
+          <span class="close">&times;</span>
+        </div>
+        <div class="modal-body">
+          <form id="edit-form">
+            <input type="hidden" id="edit-id" />
+            <div class="input-group">
+              <label for="edit-word">Kata</label>
+              <input type="text" id="edit-word" required />
+            </div>
+            <div class="input-group">
+              <label for="edit-meaning">Arti</label>
+              <input type="text" id="edit-meaning" required />
+            </div>
+            <div class="input-group">
+              <label for="edit-part-of-speech">Part of Speech</label>
+              <select id="edit-part-of-speech">
+                <option value="">Pilih kategori kata</option>
+                <option value="noun">Noun (Kata Benda)</option>
+                <option value="verb">Verb (Kata Kerja)</option>
+                <option value="adjective">Adjective (Kata Sifat)</option>
+                <option value="adverb">Adverb (Kata Keterangan)</option>
+                <option value="pronoun">Pronoun (Kata Ganti)</option>
+                <option value="preposition">Preposition (Kata Depan)</option>
+                <option value="conjunction">Conjunction (Kata Hubung)</option>
+                <option value="interjection">Interjection (Kata Seru)</option>
+                <option value="other">Lainnya</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label for="edit-source">Sumber (opsional)</label>
+              <input type="text" id="edit-source" />
+            </div>
+            <div class="modal-actions">
+              <button type="button" class="btn-secondary" id="cancel-edit">
+                Batal
+              </button>
+              <button type="submit" class="btn-primary">
+                Simpan Perubahan
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
