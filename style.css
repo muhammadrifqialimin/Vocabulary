@@ -54,36 +54,37 @@ body {
 .nav-logo {
   display: flex;
   align-items: center;
-  font-size: 1.5rem;
+  font-size: 1.25rem; /* slightly smaller title text */
   font-weight: 700;
   color: var(--primary);
+  margin-right: 36px; /* add spacing between title and nav items */
 }
 
 .nav-logo i {
   margin-right: 10px;
-  font-size: 1.8rem;
+  font-size: 1.5rem; /* smaller icon */
 }
 
 .nav-menu {
   display: flex;
   list-style: none;
-  gap: 15px;
+  gap: 12px; /* slightly tighter spacing */
 }
 
 .nav-item {
   display: flex;
   align-items: center;
-  padding: 10px 15px;
+  padding: 8px 12px; /* reduce overall size */
   border-radius: var(--border-radius);
   cursor: pointer;
   transition: var(--transition);
   font-weight: 500;
-  font-size: 1rem;
+  font-size: 0.9rem; /* smaller text in navbar */
 }
 
 .nav-item i {
   margin-right: 8px;
-  font-size: 1.1rem;
+  font-size: 1rem; /* smaller icon inside items */
 }
 
 .nav-item:hover {
@@ -99,17 +100,30 @@ body {
 
 .nav-stats {
   display: flex;
-  gap: 15px;
+  gap: 10px;
+  /* Keep stats vertically centered inside the navbar; ensure they fit the navbar height */
+  align-items: center;
+  max-height: 56px;
 }
 
 .stat-badge {
   display: flex;
   flex-direction: column;
   align-items: center;
-  border-radius: var(--border-radius);
-  padding: 8px 12px;
-  min-width: 80px;
+  justify-content: center;
+  border-radius: calc(var(--border-radius) - 4px);
+  /* Compact padding so badges fit within the navbar */
+  padding: 6px 10px;
+  min-width: 60px;
+  max-height: 52px;
+  overflow: hidden;
   transition: var(--transition);
+}
+
+/* Small, targeted tweak: move the streak (first badge) a bit lower so its number isn't clipped */
+.nav-stats .stat-badge:first-child {
+  /* give the streak a bit of extra top padding without shifting it outside the navbar */
+  padding-top: 8px;
 }
 
 .stat-badge.transparent {
@@ -122,15 +136,18 @@ body {
 }
 
 .stat-value {
-  font-size: 1.5rem;
+  font-size: 1.1rem;
   font-weight: 700;
   color: var(--primary);
+  line-height: 1;
 }
 
 .stat-label {
-  font-size: 0.8rem;
+  font-size: 0.68rem;
   color: var(--text-secondary);
   text-align: center;
+  line-height: 1.05;
+  margin-top: 2px;
 }
 
 /* Mobile Menu Toggle */
@@ -172,6 +189,22 @@ body {
 .section-header {
   margin-bottom: 30px;
   text-align: center;
+}
+
+/* Achievements count in section header */
+.achievement-header-meta {
+  margin-top: 10px;
+}
+
+.achievement-counter {
+  display: inline-block;
+  background-color: rgba(108, 99, 255, 0.08);
+  color: var(--primary);
+  border: 1px solid rgba(108, 99, 255, 0.15);
+  padding: 6px 10px;
+  border-radius: 18px;
+  font-weight: 700;
+  font-size: 0.95rem;
 }
 
 .section-header h1 {
@@ -218,7 +251,8 @@ body {
 }
 
 .input-group input,
-.input-group select {
+.input-group select,
+.input-group textarea {
   width: 100%;
   padding: 14px 16px;
   border: 1px solid rgba(255, 255, 255, 0.1);
@@ -229,8 +263,15 @@ body {
   transition: var(--transition);
 }
 
+.input-group textarea {
+  resize: vertical;
+  min-height: 80px;
+  font-family: "Poppins", sans-serif;
+}
+
 .input-group input:focus,
-.input-group select:focus {
+.input-group select:focus,
+.input-group textarea:focus {
   outline: none;
   border-color: var(--primary);
   box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.2);
@@ -521,7 +562,8 @@ body {
 }
 
 /* Vocabulary List - Layout yang diperbaiki */
-.vocab-list-container {
+.vocab-list-container,
+.sentence-list-container {
   background-color: var(--dark-card);
   border-radius: var(--border-radius);
   padding: 25px;
@@ -536,7 +578,14 @@ body {
   gap: 20px;
 }
 
-.vocab-item {
+.sentence-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+  gap: 20px;
+}
+
+.vocab-item,
+.sentence-item {
   background-color: var(--dark-card-hover);
   border-radius: var(--border-radius);
   padding: 20px;
@@ -545,20 +594,27 @@ body {
   cursor: pointer;
 }
 
-.vocab-item:hover {
+.sentence-item {
+  border-left: 4px solid var(--secondary);
+}
+
+.vocab-item:hover,
+.sentence-item:hover {
   transform: translateY(-5px);
   box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
 }
 
 /* Layout yang lebih rapi dan sejajar untuk kosakata */
-.vocab-row {
+.vocab-row,
+.sentence-row {
   display: flex;
   align-items: flex-start;
   margin-bottom: 12px;
   min-height: 24px;
 }
 
-.vocab-label {
+.vocab-label,
+.sentence-label {
   font-weight: 600;
   color: var(--text-secondary);
   min-width: 120px;
@@ -567,7 +623,8 @@ body {
   line-height: 1.4;
 }
 
-.vocab-content {
+.vocab-content,
+.sentence-content {
   flex: 1;
   color: var(--text-primary);
   display: flex;
@@ -582,10 +639,23 @@ body {
   line-height: 1.4;
 }
 
-.vocab-meaning {
+.sentence-english {
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: var(--secondary);
+  line-height: 1.5;
+  font-style: italic;
+}
+
+.vocab-meaning,
+.sentence-meaning {
   font-size: 1.1rem;
   margin-bottom: 0;
   line-height: 1.4;
+}
+
+.sentence-meaning {
+  line-height: 1.5;
 }
 
 .vocab-pos {
@@ -598,13 +668,25 @@ body {
   line-height: 1.4;
 }
 
-.vocab-source {
+.sentence-category {
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  background-color: rgba(255, 101, 132, 0.1);
+  padding: 4px 8px;
+  border-radius: 6px;
+  display: inline-block;
+  line-height: 1.4;
+}
+
+.vocab-source,
+.sentence-source {
   font-size: 0.9rem;
   color: var(--text-secondary);
   line-height: 1.4;
 }
 
-.vocab-date {
+.vocab-date,
+.sentence-date {
   font-size: 0.85rem;
   color: var(--text-secondary);
   line-height: 1.4;
@@ -667,6 +749,13 @@ body {
 .stat-content .stat-label {
   font-size: 1rem;
   color: var(--text-secondary);
+}
+
+/* Charts Container */
+.charts-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
 }
 
 /* Compact Chart Container */
@@ -831,7 +920,8 @@ body {
   padding: 20px;
 }
 
-.vocab-detail {
+.vocab-detail,
+.sentence-detail {
   margin-bottom: 20px;
 }
 
@@ -855,9 +945,22 @@ body {
   font-size: 1rem;
 }
 
+.sentence-text {
+  line-height: 1.5;
+  font-style: italic;
+}
+
 #detail-pos {
   color: var(--text-primary);
   background-color: rgba(108, 99, 255, 0.1);
+  padding: 4px 8px;
+  border-radius: 6px;
+  display: inline-block;
+}
+
+#detail-category {
+  color: var(--text-primary);
+  background-color: rgba(255, 101, 132, 0.1);
   padding: 4px 8px;
   border-radius: 6px;
   display: inline-block;
@@ -959,6 +1062,10 @@ body {
     gap: 20px;
   }
 
+  .charts-container {
+    grid-template-columns: 1fr;
+  }
+
   .achievements-grid {
     grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
   }
@@ -979,11 +1086,11 @@ body {
   }
 
   .nav-logo {
-    font-size: 1.2rem;
+    font-size: 1.15rem;
   }
 
   .nav-logo i {
-    font-size: 1.5rem;
+    font-size: 1.3rem;
   }
 
   .nav-menu {
@@ -1035,7 +1142,8 @@ body {
     font-size: 1rem;
   }
 
-  .vocab-list {
+  .vocab-list,
+  .sentence-list {
     grid-template-columns: 1fr;
   }
 
@@ -1056,12 +1164,14 @@ body {
     flex-direction: column;
   }
 
-  .vocab-row {
+  .vocab-row,
+  .sentence-row {
     flex-direction: column;
     align-items: flex-start;
   }
 
-  .vocab-label {
+  .vocab-label,
+  .sentence-label {
     min-width: auto;
     margin-bottom: 5px;
   }
@@ -1099,11 +1209,11 @@ body {
   }
 
   .nav-logo {
-    font-size: 1.1rem;
+    font-size: 1rem;
   }
 
   .nav-logo i {
-    font-size: 1.3rem;
+    font-size: 1.2rem;
   }
 
   .main-content {

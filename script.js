@@ -1,8 +1,12 @@
-// Data kosakata
+// Data kosakata dan kalimat
 let vocabularyData = JSON.parse(localStorage.getItem("vocabularyData")) || [];
-let editId = null;
-let detailId = null;
+let sentenceData = JSON.parse(localStorage.getItem("sentenceData")) || [];
+let editVocabId = null;
+let editSentenceId = null;
+let detailVocabId = null;
+let detailSentenceId = null;
 let vocabChart = null;
+let sentenceChart = null;
 
 // Inisialisasi aplikasi
 document.addEventListener("DOMContentLoaded", function () {
@@ -12,18 +16,30 @@ document.addEventListener("DOMContentLoaded", function () {
 function initApp() {
   // Load data
   loadVocabularyData();
+  loadSentenceData();
   updateStats();
   updateAchievements();
-  initChart();
+  initCharts();
 
   // Event listeners untuk form
   document
     .getElementById("vocab-form")
     .addEventListener("submit", addVocabulary);
-  document.getElementById("edit-form").addEventListener("submit", saveEdit);
+  document
+    .getElementById("sentence-form")
+    .addEventListener("submit", addSentence);
+  document
+    .getElementById("edit-vocab-form")
+    .addEventListener("submit", saveVocabEdit);
+  document
+    .getElementById("edit-sentence-form")
+    .addEventListener("submit", saveSentenceEdit);
   document
     .getElementById("search-word")
     .addEventListener("input", searchVocabulary);
+  document
+    .getElementById("search-sentence")
+    .addEventListener("input", searchSentence);
 
   // Event listener untuk custom part of speech
   document
@@ -59,25 +75,51 @@ function initApp() {
   });
 
   document
-    .getElementById("close-detail")
+    .getElementById("close-vocab-detail")
     .addEventListener("click", function () {
-      document.getElementById("detail-modal").style.display = "none";
+      document.getElementById("vocab-detail-modal").style.display = "none";
     });
 
-  document.getElementById("cancel-edit").addEventListener("click", function () {
-    document.getElementById("edit-modal").style.display = "none";
-  });
+  document
+    .getElementById("close-sentence-detail")
+    .addEventListener("click", function () {
+      document.getElementById("sentence-detail-modal").style.display = "none";
+    });
+
+  document
+    .getElementById("cancel-vocab-edit")
+    .addEventListener("click", function () {
+      document.getElementById("edit-vocab-modal").style.display = "none";
+    });
+
+  document
+    .getElementById("cancel-sentence-edit")
+    .addEventListener("click", function () {
+      document.getElementById("edit-sentence-modal").style.display = "none";
+    });
 
   // Event listener untuk tombol Edit di modal detail
   document.getElementById("edit-vocab").addEventListener("click", function () {
-    openEditFromDetail();
+    openVocabEditFromDetail();
   });
+
+  document
+    .getElementById("edit-sentence")
+    .addEventListener("click", function () {
+      openSentenceEditFromDetail();
+    });
 
   // Event listener untuk tombol Hapus di modal detail
   document
     .getElementById("delete-vocab")
     .addEventListener("click", function () {
-      deleteFromDetail();
+      deleteVocabFromDetail();
+    });
+
+  document
+    .getElementById("delete-sentence")
+    .addEventListener("click", function () {
+      deleteSentenceFromDetail();
     });
 
   // Navigation
@@ -110,14 +152,24 @@ function initApp() {
 
   // Close modal when clicking outside
   window.addEventListener("click", function (e) {
-    const detailModal = document.getElementById("detail-modal");
-    const editModal = document.getElementById("edit-modal");
+    const vocabDetailModal = document.getElementById("vocab-detail-modal");
+    const sentenceDetailModal = document.getElementById(
+      "sentence-detail-modal"
+    );
+    const editVocabModal = document.getElementById("edit-vocab-modal");
+    const editSentenceModal = document.getElementById("edit-sentence-modal");
 
-    if (e.target === detailModal) {
-      detailModal.style.display = "none";
+    if (e.target === vocabDetailModal) {
+      vocabDetailModal.style.display = "none";
     }
-    if (e.target === editModal) {
-      editModal.style.display = "none";
+    if (e.target === sentenceDetailModal) {
+      sentenceDetailModal.style.display = "none";
+    }
+    if (e.target === editVocabModal) {
+      editVocabModal.style.display = "none";
+    }
+    if (e.target === editSentenceModal) {
+      editSentenceModal.style.display = "none";
     }
 
     // Tutup menu mobile jika klik di luar
@@ -143,6 +195,8 @@ function switchSection(sectionId) {
   // Tampilkan section yang dipilih
   document.getElementById(sectionId).classList.add("active");
 }
+
+// ========== FUNGSI KOSAKATA ==========
 
 // Tambah kosakata baru
 function addVocabulary(e) {
@@ -175,7 +229,7 @@ function addVocabulary(e) {
     partOfSpeech: partOfSpeech,
     source: source,
     date: new Date().toISOString().split("T")[0],
-    timestamp: new Date().toISOString(), // Tambahkan timestamp untuk achievement
+    timestamp: new Date().toISOString(),
   };
 
   vocabularyData.unshift(newVocab);
@@ -183,7 +237,7 @@ function addVocabulary(e) {
   loadVocabularyData();
   updateStats();
   updateAchievements();
-  updateChart();
+  updateCharts();
 
   // Reset form
   document.getElementById("vocab-form").reset();
@@ -202,7 +256,7 @@ function addVocabulary(e) {
     .classList.add("active");
 }
 
-// Load data kosakata ke UI dengan layout yang rapi
+// Load data kosakata ke UI
 function loadVocabularyData() {
   const vocabList = document.getElementById("vocab-list");
   const searchTerm = document.getElementById("search-word").value.toLowerCase();
@@ -283,35 +337,17 @@ function loadVocabularyData() {
   document.querySelectorAll(".vocab-item").forEach((item) => {
     item.addEventListener("click", function () {
       const id = this.getAttribute("data-id");
-      openDetailModal(id);
+      openVocabDetailModal(id);
     });
   });
 }
 
-// Helper function untuk mendapatkan label Part of Speech
-function getPartOfSpeechLabel(value) {
-  const posLabels = {
-    noun: "Noun (Kata Benda)",
-    verb: "Verb (Kata Kerja)",
-    adjective: "Adjective (Kata Sifat)",
-    adverb: "Adverb (Kata Keterangan)",
-    pronoun: "Pronoun (Kata Ganti)",
-    preposition: "Preposition (Kata Depan)",
-    conjunction: "Conjunction (Kata Hubung)",
-    interjection: "Interjection (Kata Seru)",
-    article: "Article (Kata Sandang)",
-    determiner: "Determiner (Penentu)",
-    other: "Lainnya (Custom)",
-  };
-  return posLabels[value] || value;
-}
-
-// Buka modal detail
-function openDetailModal(id) {
+// Buka modal detail kosakata
+function openVocabDetailModal(id) {
   const vocab = vocabularyData.find((item) => item.id === id);
   if (!vocab) return;
 
-  detailId = id;
+  detailVocabId = id;
 
   // Isi data ke modal detail
   document.getElementById("detail-word").textContent = vocab.word;
@@ -323,50 +359,45 @@ function openDetailModal(id) {
   document.getElementById("detail-date").textContent = formatDate(vocab.date);
 
   // Tampilkan modal detail
-  document.getElementById("detail-modal").style.display = "block";
+  document.getElementById("vocab-detail-modal").style.display = "block";
 }
 
-// Buka modal edit dari detail
-function openEditFromDetail() {
-  if (!detailId) return;
+// Buka modal edit dari detail kosakata
+function openVocabEditFromDetail() {
+  if (!detailVocabId) return;
 
   // Tutup modal detail
-  document.getElementById("detail-modal").style.display = "none";
+  document.getElementById("vocab-detail-modal").style.display = "none";
 
   // Buka modal edit
-  openEditModal(detailId);
+  openVocabEditModal(detailVocabId);
 }
 
-// Hapus dari detail modal
-function deleteFromDetail() {
-  if (!detailId) return;
+// Hapus dari detail modal kosakata
+function deleteVocabFromDetail() {
+  if (!detailVocabId) return;
 
   if (confirm("Apakah Anda yakin ingin menghapus kosakata ini?")) {
-    vocabularyData = vocabularyData.filter((item) => item.id !== detailId);
+    vocabularyData = vocabularyData.filter((item) => item.id !== detailVocabId);
     saveToLocalStorage();
     loadVocabularyData();
     updateStats();
     updateAchievements();
-    updateChart();
+    updateCharts();
     closeAllModals();
     showNotification("Kosakata berhasil dihapus!", "success");
   }
 }
 
-// Cari kosakata
-function searchVocabulary() {
-  loadVocabularyData();
-}
-
-// Buka modal edit
-function openEditModal(id) {
+// Buka modal edit kosakata
+function openVocabEditModal(id) {
   const vocab = vocabularyData.find((item) => item.id === id);
   if (!vocab) return;
 
-  editId = id;
+  editVocabId = id;
 
   // Isi form edit dengan data yang ada
-  document.getElementById("edit-id").value = vocab.id;
+  document.getElementById("edit-vocab-id").value = vocab.id;
   document.getElementById("edit-word").value = vocab.word;
   document.getElementById("edit-meaning").value = vocab.meaning;
 
@@ -399,22 +430,14 @@ function openEditModal(id) {
   document.getElementById("edit-source").value = vocab.source || "";
 
   // Tampilkan modal edit
-  document.getElementById("edit-modal").style.display = "block";
+  document.getElementById("edit-vocab-modal").style.display = "block";
 }
 
-// Tutup semua modal
-function closeAllModals() {
-  document.getElementById("edit-modal").style.display = "none";
-  document.getElementById("detail-modal").style.display = "none";
-  editId = null;
-  detailId = null;
-}
-
-// Simpan perubahan edit
-function saveEdit(e) {
+// Simpan perubahan edit kosakata
+function saveVocabEdit(e) {
   e.preventDefault();
 
-  if (!editId) {
+  if (!editVocabId) {
     console.error("Tidak ada ID yang akan diedit");
     return;
   }
@@ -439,7 +462,7 @@ function saveEdit(e) {
     return;
   }
 
-  const index = vocabularyData.findIndex((item) => item.id === editId);
+  const index = vocabularyData.findIndex((item) => item.id === editVocabId);
   if (index !== -1) {
     // Update data
     vocabularyData[index] = {
@@ -454,10 +477,10 @@ function saveEdit(e) {
     loadVocabularyData();
     updateStats();
     updateAchievements();
-    updateChart();
+    updateCharts();
 
     // Tutup modal edit
-    document.getElementById("edit-modal").style.display = "none";
+    document.getElementById("edit-vocab-modal").style.display = "none";
 
     showNotification("Perubahan berhasil disimpan!", "success");
   } else {
@@ -465,34 +488,300 @@ function saveEdit(e) {
   }
 }
 
+// ========== FUNGSI KALIMAT ==========
+
+// Tambah kalimat baru
+function addSentence(e) {
+  e.preventDefault();
+
+  const sentenceEnglish = document
+    .getElementById("sentence-english")
+    .value.trim();
+  const sentenceMeaning = document
+    .getElementById("sentence-meaning")
+    .value.trim();
+  const source = document.getElementById("sentence-source").value.trim();
+  const category = document.getElementById("sentence-category").value;
+
+  if (!sentenceEnglish || !sentenceMeaning) {
+    showNotification("Kalimat dan arti harus diisi!", "error");
+    return;
+  }
+
+  const newSentence = {
+    id: Date.now().toString(),
+    sentence: sentenceEnglish,
+    meaning: sentenceMeaning,
+    source: source,
+    category: category,
+    date: new Date().toISOString().split("T")[0],
+    timestamp: new Date().toISOString(),
+  };
+
+  sentenceData.unshift(newSentence);
+  saveToLocalStorage();
+  loadSentenceData();
+  updateStats();
+  updateAchievements();
+  updateCharts();
+
+  // Reset form
+  document.getElementById("sentence-form").reset();
+
+  // Animasi konfirmasi
+  showNotification("Kalimat berhasil ditambahkan!", "success");
+
+  // Pindah ke daftar kalimat
+  switchSection("sentence-list-section");
+  document
+    .querySelectorAll(".nav-item")
+    .forEach((nav) => nav.classList.remove("active"));
+  document
+    .querySelector('[data-section="sentence-list-section"]')
+    .classList.add("active");
+}
+
+// Load data kalimat ke UI
+function loadSentenceData() {
+  const sentenceList = document.getElementById("sentence-list");
+  const searchTerm = document
+    .getElementById("search-sentence")
+    .value.toLowerCase();
+
+  let filteredData = sentenceData;
+
+  // Filter berdasarkan pencarian
+  if (searchTerm) {
+    filteredData = filteredData.filter(
+      (item) =>
+        item.sentence.toLowerCase().includes(searchTerm) ||
+        item.meaning.toLowerCase().includes(searchTerm)
+    );
+  }
+
+  if (filteredData.length === 0) {
+    sentenceList.innerHTML =
+      '<div class="no-data">Tidak ada kalimat yang ditemukan.</div>';
+    return;
+  }
+
+  sentenceList.innerHTML = filteredData
+    .map(
+      (item) => `
+        <div class="sentence-item" data-id="${item.id}">
+            <div class="sentence-row">
+                <span class="sentence-label">Kalimat:</span>
+                <div class="sentence-content">
+                    <div class="sentence-english">"${item.sentence}"</div>
+                </div>
+            </div>
+            <div class="sentence-row">
+                <span class="sentence-label">Arti:</span>
+                <div class="sentence-content">
+                    <div class="sentence-meaning">${item.meaning}</div>
+                </div>
+            </div>
+            <div class="sentence-row">
+                <span class="sentence-label">Kategori:</span>
+                <div class="sentence-content">
+                    <div class="sentence-category">${getCategoryLabel(
+                      item.category
+                    )}</div>
+                </div>
+            </div>
+            ${
+              item.source
+                ? `
+            <div class="sentence-row">
+                <span class="sentence-label">Sumber:</span>
+                <div class="sentence-content">
+                    <div class="sentence-source">${item.source}</div>
+                </div>
+            </div>`
+                : ""
+            }
+            <div class="sentence-row">
+                <span class="sentence-label">Tanggal:</span>
+                <div class="sentence-content">
+                    <div class="sentence-date">${formatDate(item.date)}</div>
+                </div>
+            </div>
+        </div>
+    `
+    )
+    .join("");
+
+  // Add click event to each sentence item
+  document.querySelectorAll(".sentence-item").forEach((item) => {
+    item.addEventListener("click", function () {
+      const id = this.getAttribute("data-id");
+      openSentenceDetailModal(id);
+    });
+  });
+}
+
+// Buka modal detail kalimat
+function openSentenceDetailModal(id) {
+  const sentence = sentenceData.find((item) => item.id === id);
+  if (!sentence) return;
+
+  detailSentenceId = id;
+
+  // Isi data ke modal detail
+  document.getElementById("detail-sentence").textContent = sentence.sentence;
+  document.getElementById("detail-sentence-meaning").textContent =
+    sentence.meaning;
+  document.getElementById("detail-category").textContent = getCategoryLabel(
+    sentence.category
+  );
+  document.getElementById("detail-sentence-source").textContent =
+    sentence.source || "-";
+  document.getElementById("detail-sentence-date").textContent = formatDate(
+    sentence.date
+  );
+
+  // Tampilkan modal detail
+  document.getElementById("sentence-detail-modal").style.display = "block";
+}
+
+// Buka modal edit dari detail kalimat
+function openSentenceEditFromDetail() {
+  if (!detailSentenceId) return;
+
+  // Tutup modal detail
+  document.getElementById("sentence-detail-modal").style.display = "none";
+
+  // Buka modal edit
+  openSentenceEditModal(detailSentenceId);
+}
+
+// Hapus dari detail modal kalimat
+function deleteSentenceFromDetail() {
+  if (!detailSentenceId) return;
+
+  if (confirm("Apakah Anda yakin ingin menghapus kalimat ini?")) {
+    sentenceData = sentenceData.filter((item) => item.id !== detailSentenceId);
+    saveToLocalStorage();
+    loadSentenceData();
+    updateStats();
+    updateAchievements();
+    updateCharts();
+    closeAllModals();
+    showNotification("Kalimat berhasil dihapus!", "success");
+  }
+}
+
+// Buka modal edit kalimat
+function openSentenceEditModal(id) {
+  const sentence = sentenceData.find((item) => item.id === id);
+  if (!sentence) return;
+
+  editSentenceId = id;
+
+  // Isi form edit dengan data yang ada
+  document.getElementById("edit-sentence-id").value = sentence.id;
+  document.getElementById("edit-sentence-english").value = sentence.sentence;
+  document.getElementById("edit-sentence-meaning").value = sentence.meaning;
+  document.getElementById("edit-sentence-source").value = sentence.source || "";
+  document.getElementById("edit-sentence-category").value = sentence.category;
+
+  // Tampilkan modal edit
+  document.getElementById("edit-sentence-modal").style.display = "block";
+}
+
+// Simpan perubahan edit kalimat
+function saveSentenceEdit(e) {
+  e.preventDefault();
+
+  if (!editSentenceId) {
+    console.error("Tidak ada ID yang akan diedit");
+    return;
+  }
+
+  const sentenceEnglish = document
+    .getElementById("edit-sentence-english")
+    .value.trim();
+  const sentenceMeaning = document
+    .getElementById("edit-sentence-meaning")
+    .value.trim();
+  const source = document.getElementById("edit-sentence-source").value.trim();
+  const category = document.getElementById("edit-sentence-category").value;
+
+  if (!sentenceEnglish || !sentenceMeaning) {
+    showNotification("Kalimat dan arti harus diisi!", "error");
+    return;
+  }
+
+  const index = sentenceData.findIndex((item) => item.id === editSentenceId);
+  if (index !== -1) {
+    // Update data
+    sentenceData[index] = {
+      ...sentenceData[index],
+      sentence: sentenceEnglish,
+      meaning: sentenceMeaning,
+      source: source,
+      category: category,
+    };
+
+    saveToLocalStorage();
+    loadSentenceData();
+    updateStats();
+    updateAchievements();
+    updateCharts();
+
+    // Tutup modal edit
+    document.getElementById("edit-sentence-modal").style.display = "none";
+
+    showNotification("Perubahan berhasil disimpan!", "success");
+  } else {
+    showNotification("Gagal menyimpan perubahan!", "error");
+  }
+}
+
+// ========== FUNGSI UMUM ==========
+
+// Cari kosakata
+function searchVocabulary() {
+  loadVocabularyData();
+}
+
+// Cari kalimat
+function searchSentence() {
+  loadSentenceData();
+}
+
+// Tutup semua modal
+function closeAllModals() {
+  document.getElementById("edit-vocab-modal").style.display = "none";
+  document.getElementById("edit-sentence-modal").style.display = "none";
+  document.getElementById("vocab-detail-modal").style.display = "none";
+  document.getElementById("sentence-detail-modal").style.display = "none";
+  editVocabId = null;
+  editSentenceId = null;
+  detailVocabId = null;
+  detailSentenceId = null;
+}
+
 // Update statistik
 function updateStats() {
   const totalWords = vocabularyData.length;
+  const totalSentences = sentenceData.length;
   const today = new Date().toISOString().split("T")[0];
+
   const todayWords = vocabularyData.filter(
     (item) => item.date === today
   ).length;
 
-  // Hitung kosakata minggu ini
-  const weekAgo = new Date();
-  weekAgo.setDate(weekAgo.getDate() - 7);
-  const weekWords = vocabularyData.filter((item) => {
-    const itemDate = new Date(item.date);
-    return itemDate >= weekAgo;
-  }).length;
-
-  // Hitung kosakata bulan ini
-  const monthAgo = new Date();
-  monthAgo.setMonth(monthAgo.getMonth() - 1);
-  const monthWords = vocabularyData.filter((item) => {
-    const itemDate = new Date(item.date);
-    return itemDate >= monthAgo;
-  }).length;
+  const todaySentences = sentenceData.filter(
+    (item) => item.date === today
+  ).length;
 
   document.getElementById("total-words").textContent = totalWords;
+  document.getElementById("total-sentences").textContent = totalSentences;
   document.getElementById("today-words").textContent = todayWords;
-  document.getElementById("week-words").textContent = weekWords;
-  document.getElementById("month-words").textContent = monthWords;
+  document.getElementById("today-sentences").textContent = todaySentences;
+  document.getElementById("total-words-stats").textContent = totalWords;
+  document.getElementById("total-sentences-stats").textContent = totalSentences;
 
   // Update streak
   checkStreak();
@@ -502,28 +791,35 @@ function updateStats() {
 function checkStreak() {
   let streak = 0;
   const today = new Date();
-  const dates = [...new Set(vocabularyData.map((item) => item.date))]
+
+  // Gabungkan semua tanggal dari kosakata dan kalimat
+  const allDates = [
+    ...new Set([
+      ...vocabularyData.map((item) => item.date),
+      ...sentenceData.map((item) => item.date),
+    ]),
+  ]
     .sort()
     .reverse();
 
-  if (dates.length === 0) {
+  if (allDates.length === 0) {
     document.getElementById("streak-days").textContent = "0";
     return;
   }
 
-  // Cek apakah hari ini sudah menambah kata
+  // Cek apakah hari ini sudah menambah kata/kalimat
   const todayStr = today.toISOString().split("T")[0];
-  const hasAddedToday = dates.includes(todayStr);
+  const hasAddedToday = allDates.includes(todayStr);
 
   if (hasAddedToday) {
     streak = 1;
     let checkDate = new Date(today);
 
-    for (let i = 1; i < dates.length; i++) {
+    for (let i = 1; i < allDates.length; i++) {
       checkDate.setDate(checkDate.getDate() - 1);
       const checkDateStr = checkDate.toISOString().split("T")[0];
 
-      if (dates.includes(checkDateStr)) {
+      if (allDates.includes(checkDateStr)) {
         streak++;
       } else {
         break;
@@ -535,14 +831,14 @@ function checkStreak() {
     checkDate.setDate(checkDate.getDate() - 1);
     const yesterdayStr = checkDate.toISOString().split("T")[0];
 
-    if (dates.includes(yesterdayStr)) {
+    if (allDates.includes(yesterdayStr)) {
       streak = 1;
       checkDate.setDate(checkDate.getDate() - 1);
 
-      for (let i = 1; i < dates.length; i++) {
+      for (let i = 1; i < allDates.length; i++) {
         const checkDateStr = checkDate.toISOString().split("T")[0];
 
-        if (dates.includes(checkDateStr)) {
+        if (allDates.includes(checkDateStr)) {
           streak++;
           checkDate.setDate(checkDate.getDate() - 1);
         } else {
@@ -561,10 +857,12 @@ function checkStreak() {
 // Update pencapaian
 function updateAchievements() {
   const totalWords = vocabularyData.length;
+  const totalSentences = sentenceData.length;
   const streak =
     parseInt(document.getElementById("streak-days").textContent) || 0;
 
   const achievements = [
+    // Achievement untuk kosakata
     {
       id: "first-word",
       name: "Pemula",
@@ -607,27 +905,45 @@ function updateAchievements() {
       condition: totalWords >= 100,
       icon: "fas fa-crown",
     },
+
+    // Achievement untuk kalimat
     {
-      id: "two-hundred-words",
-      name: "Kamus Berjalan",
-      desc: "Kumpulkan 200 kata",
-      condition: totalWords >= 200,
-      icon: "fas fa-book",
+      id: "first-sentence",
+      name: "Pembicara Baru",
+      desc: "Tambahkan kalimat pertama",
+      condition: totalSentences >= 1,
+      icon: "fas fa-comment",
     },
     {
-      id: "five-hundred-words",
-      name: "Encyclopedia",
-      desc: "Kumpulkan 500 kata",
-      condition: totalWords >= 500,
-      icon: "fas fa-brain",
+      id: "five-sentences",
+      name: "Pembicara Aktif",
+      desc: "Kumpulkan 5 kalimat",
+      condition: totalSentences >= 5,
+      icon: "fas fa-comments",
     },
     {
-      id: "thousand-words",
-      name: "Legenda Kosakata",
-      desc: "Kumpulkan 1000 kata",
-      condition: totalWords >= 1000,
-      icon: "fas fa-dragon",
+      id: "ten-sentences",
+      name: "Storyteller",
+      desc: "Kumpulkan 10 kalimat",
+      condition: totalSentences >= 10,
+      icon: "fas fa-book-open",
     },
+    {
+      id: "twenty-sentences",
+      name: "Pencerita Handal",
+      desc: "Kumpulkan 20 kalimat",
+      condition: totalSentences >= 20,
+      icon: "fas fa-microphone",
+    },
+    {
+      id: "fifty-sentences",
+      name: "Ahli Percakapan",
+      desc: "Kumpulkan 50 kalimat",
+      condition: totalSentences >= 50,
+      icon: "fas fa-language",
+    },
+
+    // Achievement untuk streak
     {
       id: "streak-3",
       name: "Konsisten",
@@ -650,134 +966,48 @@ function updateAchievements() {
       icon: "fas fa-calendar-week",
     },
     {
-      id: "streak-21",
-      name: "Disiplin",
-      desc: "3 minggu berturut-turut",
-      condition: streak >= 21,
-      icon: "fas fa-tasks",
-    },
-    {
       id: "streak-30",
       name: "Legenda Bulanan",
       desc: "30 hari berturut-turut",
       condition: streak >= 30,
       icon: "fas fa-trophy",
     },
+
+    // Achievement kombinasi
     {
-      id: "streak-60",
-      name: "Pejuang Bahasa",
-      desc: "2 bulan berturut-turut",
-      condition: streak >= 60,
-      icon: "fas fa-shield-alt",
+      id: "balanced-learner",
+      name: "Pembelajar Seimbang",
+      desc: "10 kata & 10 kalimat",
+      condition: totalWords >= 10 && totalSentences >= 10,
+      icon: "fas fa-balance-scale",
     },
     {
-      id: "streak-90",
-      name: "Ahli Konsistensi",
-      desc: "3 bulan berturut-turut",
-      condition: streak >= 90,
-      icon: "fas fa-medal",
-    },
-    {
-      id: "streak-100",
-      name: "Century Master",
-      desc: "100 hari berturut-turut",
-      condition: streak >= 100,
-      icon: "fas fa-star",
-    },
-    {
-      id: "streak-180",
-      name: "Semester Champion",
-      desc: "6 bulan berturut-turut",
-      condition: streak >= 180,
-      icon: "fas fa-award",
-    },
-    {
-      id: "streak-200",
-      name: "Double Century",
-      desc: "200 hari berturut-turut",
-      condition: streak >= 200,
-      icon: "fas fa-stars",
-    },
-    {
-      id: "streak-250",
-      name: "Titan Kosakata",
-      desc: "250 hari berturut-turut",
-      condition: streak >= 250,
-      icon: "fas fa-gem",
-    },
-    {
-      id: "streak-300",
-      name: "Immortal Learner",
-      desc: "300 hari berturut-turut",
-      condition: streak >= 300,
-      icon: "fas fa-infinity",
-    },
-    {
-      id: "streak-365",
-      name: "Tahun Penuh Dedikasi",
-      desc: "1 tahun penuh berturut-turut",
-      condition: streak >= 365,
+      id: "language-master",
+      name: "Master Bahasa",
+      desc: "50 kata & 50 kalimat",
+      condition: totalWords >= 50 && totalSentences >= 50,
       icon: "fas fa-globe",
-    },
-    {
-      id: "daily-five",
-      name: "Produktif Harian",
-      desc: "Tambah 5 kata dalam 1 hari",
-      condition: hasAddedFiveWordsInOneDay(),
-      icon: "fas fa-rocket",
-    },
-    {
-      id: "weekly-twenty",
-      name: "Pembelajar Aktif",
-      desc: "Tambah 20 kata dalam 1 minggu",
-      condition: hasAddedTwentyWordsInOneWeek(),
-      icon: "fas fa-chart-line",
-    },
-    {
-      id: "monthly-fifty",
-      name: "Kolektor Kosakata",
-      desc: "Tambah 50 kata dalam 1 bulan",
-      condition: hasAddedFiftyWordsInOneMonth(),
-      icon: "fas fa-trophy",
-    },
-    {
-      id: "all-parts",
-      name: "Grammar Master",
-      desc: "Gunakan semua part of speech",
-      condition: hasUsedAllPartsOfSpeech(),
-      icon: "fas fa-language",
-    },
-    {
-      id: "varied-sources",
-      name: "Pembelajar Beragam",
-      desc: "Gunakan 5 sumber berbeda",
-      condition: hasUsedFiveDifferentSources(),
-      icon: "fas fa-book-open",
-    },
-    {
-      id: "weekend-warrior",
-      name: "Pejuang Akhir Pekan",
-      desc: "Tambah kata di akhir pekan",
-      condition: hasAddedWordsOnWeekend(),
-      icon: "fas fa-coffee",
-    },
-    {
-      id: "early-bird",
-      name: "Early Bird",
-      desc: "Tambah kata sebelum jam 8 pagi",
-      condition: hasAddedWordsEarlyMorning(),
-      icon: "fas fa-sun",
-    },
-    {
-      id: "night-owl",
-      name: "Night Owl",
-      desc: "Tambah kata setelah jam 10 malam",
-      condition: hasAddedWordsLateNight(),
-      icon: "fas fa-moon",
     },
   ];
 
   const achievementsContainer = document.getElementById("achievements");
+
+  // Compute unlocked and total achievements and update counters
+  const totalAchievements = achievements.length;
+  const unlockedCount = achievements.filter((a) => a.condition).length;
+
+  // Update achievements counter in section header (e.g., "3/18 unlocked")
+  const headerCounter = document.getElementById("achievements-counter");
+  if (headerCounter) {
+    headerCounter.textContent = `${unlockedCount}/${totalAchievements} unlocked`;
+  }
+
+  // Update navbar achievements stat (compact "3/18")
+  const navAchievements = document.getElementById("achievements-stats");
+  if (navAchievements) {
+    navAchievements.textContent = `${unlockedCount}/${totalAchievements}`;
+  }
+
   achievementsContainer.innerHTML = achievements
     .map(
       (achievement) => `
@@ -795,129 +1025,81 @@ function updateAchievements() {
     .join("");
 }
 
-// Helper functions untuk achievement baru
-function hasAddedFiveWordsInOneDay() {
-  const wordCountByDate = {};
-  vocabularyData.forEach((item) => {
-    wordCountByDate[item.date] = (wordCountByDate[item.date] || 0) + 1;
-  });
-  return Object.values(wordCountByDate).some((count) => count >= 5);
-}
-
-function hasAddedTwentyWordsInOneWeek() {
-  // Group by week and check if any week has 20+ words
-  const wordsByWeek = {};
-  vocabularyData.forEach((item) => {
-    const date = new Date(item.date);
-    const week = getWeekNumber(date);
-    const year = date.getFullYear();
-    const weekKey = `${year}-${week}`;
-    wordsByWeek[weekKey] = (wordsByWeek[weekKey] || 0) + 1;
-  });
-  return Object.values(wordsByWeek).some((count) => count >= 20);
-}
-
-function hasAddedFiftyWordsInOneMonth() {
-  const wordsByMonth = {};
-  vocabularyData.forEach((item) => {
-    const date = new Date(item.date);
-    const monthKey = `${date.getFullYear()}-${date.getMonth()}`;
-    wordsByMonth[monthKey] = (wordsByMonth[monthKey] || 0) + 1;
-  });
-  return Object.values(wordsByMonth).some((count) => count >= 50);
-}
-
-function hasUsedAllPartsOfSpeech() {
-  const usedParts = new Set();
-  vocabularyData.forEach((item) => {
-    if (item.partOfSpeech) {
-      usedParts.add(item.partOfSpeech);
-    }
-  });
-  const allParts = [
-    "noun",
-    "verb",
-    "adjective",
-    "adverb",
-    "pronoun",
-    "preposition",
-    "conjunction",
-    "interjection",
-    "article",
-    "determiner",
-  ];
-  return allParts.every((part) => usedParts.has(part));
-}
-
-function hasUsedFiveDifferentSources() {
-  const sources = new Set();
-  vocabularyData.forEach((item) => {
-    if (item.source && item.source.trim() !== "") {
-      sources.add(item.source.trim());
-    }
-  });
-  return sources.size >= 5;
-}
-
-function hasAddedWordsOnWeekend() {
-  return vocabularyData.some((item) => {
-    const date = new Date(item.date);
-    const day = date.getDay();
-    return day === 0 || day === 6; // 0 = Sunday, 6 = Saturday
-  });
-}
-
-function hasAddedWordsEarlyMorning() {
-  // Check if any word was added before 8 AM (using timestamp)
-  return vocabularyData.some((item) => {
-    if (item.timestamp) {
-      const date = new Date(item.timestamp);
-      const hours = date.getHours();
-      return hours < 8;
-    }
-    return false;
-  });
-}
-
-function hasAddedWordsLateNight() {
-  // Check if any word was added after 10 PM (using timestamp)
-  return vocabularyData.some((item) => {
-    if (item.timestamp) {
-      const date = new Date(item.timestamp);
-      const hours = date.getHours();
-      return hours >= 22;
-    }
-    return false;
-  });
-}
-
-// Helper function untuk mendapatkan nomor minggu
-function getWeekNumber(date) {
-  const firstDayOfYear = new Date(date.getFullYear(), 0, 1);
-  const pastDaysOfYear = (date - firstDayOfYear) / 86400000;
-  return Math.ceil((pastDaysOfYear + firstDayOfYear.getDay() + 1) / 7);
-}
-
-// Inisialisasi chart yang lebih ringkas
-function initChart() {
-  const ctx = document.getElementById("progress-chart").getContext("2d");
-
-  // Data untuk 7 hari terakhir
+// Inisialisasi chart
+function initCharts() {
+  // Chart untuk kosakata
+  const vocabCtx = document
+    .getElementById("vocab-progress-chart")
+    .getContext("2d");
   const last7Days = getLast7Days();
-  const wordCounts = last7Days.map(
+  const vocabCounts = last7Days.map(
     (day) => vocabularyData.filter((item) => item.date === day).length
   );
 
-  vocabChart = new Chart(ctx, {
+  vocabChart = new Chart(vocabCtx, {
     type: "bar",
     data: {
       labels: last7Days.map((day) => formatChartDate(day)),
       datasets: [
         {
           label: "Kosakata per Hari",
-          data: wordCounts,
+          data: vocabCounts,
           backgroundColor: "rgba(108, 99, 255, 0.7)",
           borderColor: "rgba(108, 99, 255, 1)",
+          borderWidth: 1,
+          borderRadius: 5,
+        },
+      ],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: {
+            stepSize: 1,
+            color: "#a0a0a0",
+          },
+          grid: {
+            color: "rgba(255, 255, 255, 0.1)",
+          },
+        },
+        x: {
+          ticks: {
+            color: "#a0a0a0",
+          },
+          grid: {
+            color: "rgba(255, 255, 255, 0.1)",
+          },
+        },
+      },
+      plugins: {
+        legend: {
+          display: false,
+        },
+      },
+    },
+  });
+
+  // Chart untuk kalimat
+  const sentenceCtx = document
+    .getElementById("sentence-progress-chart")
+    .getContext("2d");
+  const sentenceCounts = last7Days.map(
+    (day) => sentenceData.filter((item) => item.date === day).length
+  );
+
+  sentenceChart = new Chart(sentenceCtx, {
+    type: "bar",
+    data: {
+      labels: last7Days.map((day) => formatChartDate(day)),
+      datasets: [
+        {
+          label: "Kalimat per Hari",
+          data: sentenceCounts,
+          backgroundColor: "rgba(255, 101, 132, 0.7)",
+          borderColor: "rgba(255, 101, 132, 1)",
           borderWidth: 1,
           borderRadius: 5,
         },
@@ -956,20 +1138,60 @@ function initChart() {
 }
 
 // Update chart
-function updateChart() {
-  if (!vocabChart) return;
+function updateCharts() {
+  if (!vocabChart || !sentenceChart) return;
 
   const last7Days = getLast7Days();
-  const wordCounts = last7Days.map(
+  const vocabCounts = last7Days.map(
     (day) => vocabularyData.filter((item) => item.date === day).length
+  );
+  const sentenceCounts = last7Days.map(
+    (day) => sentenceData.filter((item) => item.date === day).length
   );
 
   vocabChart.data.labels = last7Days.map((day) => formatChartDate(day));
-  vocabChart.data.datasets[0].data = wordCounts;
+  vocabChart.data.datasets[0].data = vocabCounts;
   vocabChart.update();
+
+  sentenceChart.data.labels = last7Days.map((day) => formatChartDate(day));
+  sentenceChart.data.datasets[0].data = sentenceCounts;
+  sentenceChart.update();
 }
 
-// Helper functions
+// ========== HELPER FUNCTIONS ==========
+
+// Helper function untuk mendapatkan label Part of Speech
+function getPartOfSpeechLabel(value) {
+  const posLabels = {
+    noun: "Noun (Kata Benda)",
+    verb: "Verb (Kata Kerja)",
+    adjective: "Adjective (Kata Sifat)",
+    adverb: "Adverb (Kata Keterangan)",
+    pronoun: "Pronoun (Kata Ganti)",
+    preposition: "Preposition (Kata Depan)",
+    conjunction: "Conjunction (Kata Hubung)",
+    interjection: "Interjection (Kata Seru)",
+    article: "Article (Kata Sandang)",
+    determiner: "Determiner (Penentu)",
+    other: "Lainnya (Custom)",
+  };
+  return posLabels[value] || value;
+}
+
+// Helper function untuk mendapatkan label Kategori
+function getCategoryLabel(value) {
+  const categoryLabels = {
+    general: "Umum",
+    conversation: "Percakapan",
+    academic: "Akademik",
+    business: "Bisnis",
+    literature: "Sastra",
+    news: "Berita",
+    other: "Lainnya",
+  };
+  return categoryLabels[value] || value;
+}
+
 function getLast7Days() {
   const days = [];
   for (let i = 6; i >= 0; i--) {
@@ -996,6 +1218,7 @@ function formatDate(dateStr) {
 
 function saveToLocalStorage() {
   localStorage.setItem("vocabularyData", JSON.stringify(vocabularyData));
+  localStorage.setItem("sentenceData", JSON.stringify(sentenceData));
 }
 
 function showNotification(message, type) {
